@@ -4,8 +4,15 @@ Main entry point for the AI Assistant application.
 
 import sys
 import os
+import logging
 from dotenv import load_dotenv
 from .assistant import AIAssistant
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(levelname)s: %(message)s'
+)
 
 
 def main():
@@ -63,9 +70,13 @@ def main():
                 continue
 
             # Get response from assistant
-            response = assistant.chat(user_input)
-            print(f"Assistant: {response}")
-            print()
+            try:
+                response = assistant.chat(user_input)
+                print(f"Assistant: {response}")
+                print()
+            except Exception as e:
+                print(f"Assistant: Sorry, I encountered an error: {str(e)}")
+                print()
 
         except KeyboardInterrupt:
             print("\n\nAssistant: Goodbye! Have a great day!")

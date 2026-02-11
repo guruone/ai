@@ -5,8 +5,12 @@ This module provides the main AI assistant functionality.
 """
 
 import os
+import logging
 from typing import List, Dict, Optional
 from openai import OpenAI
+
+# Set up logger
+logger = logging.getLogger(__name__)
 
 
 class AIAssistant:
@@ -25,8 +29,8 @@ class AIAssistant:
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         if not self.api_key:
             # For demo purposes, we'll allow initialization without API key
-            # but warn the user
-            print("Warning: No OpenAI API key provided. Set OPENAI_API_KEY environment variable.")
+            # but warn the user via logging
+            logger.warning("No OpenAI API key provided. Set OPENAI_API_KEY environment variable. Running in demo mode.")
             self.client = None
         else:
             self.client = OpenAI(api_key=self.api_key)
@@ -92,8 +96,9 @@ class AIAssistant:
 
         except Exception as e:
             error_message = f"Error communicating with AI: {str(e)}"
-            print(error_message)
-            return error_message
+            logger.error(error_message)
+            # Re-raise the exception so the caller can handle it
+            raise
 
     def _get_mock_response(self, message: str) -> str:
         """

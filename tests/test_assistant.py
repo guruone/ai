@@ -3,8 +3,12 @@ Unit tests for the AI Assistant application.
 """
 
 import unittest
+import logging
 from unittest.mock import patch, MagicMock
 from ai_assistant import AIAssistant
+
+# Suppress logging output during tests
+logging.disable(logging.CRITICAL)
 
 
 class TestAIAssistant(unittest.TestCase):
@@ -108,6 +112,23 @@ class TestAIAssistant(unittest.TestCase):
         # Verify
         self.assertEqual(response, "Test response from API")
         mock_client.chat.completions.create.assert_called_once()
+
+    @patch('ai_assistant.assistant.OpenAI')
+    def test_chat_with_api_error_handling(self, mock_openai_class):
+        """Test chat error handling with OpenAI API."""
+        # Setup mock to raise an exception
+        mock_client = MagicMock()
+        mock_openai_class.return_value = mock_client
+        mock_client.chat.completions.create.side_effect = Exception("API Error")
+        
+        # Create assistant with API key
+        assistant = AIAssistant(api_key="test-key")
+        
+        # Send message should raise exception
+        with self.assertRaises(Exception) as context:
+            assistant.chat("Test message")
+        
+        self.assertIn("API Error", str(context.exception))
 
     def test_conversation_history_maintained(self):
         """Test that conversation history is maintained across messages."""
